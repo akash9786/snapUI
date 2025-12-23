@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Snap Chat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="theme-color" content="#fffc00">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;font-family:'Poppins',sans-serif;}
+
+.app{
+    width:100vw;
+    height:100vh;
+    background:#fff;
+    position:relative;
+    overflow:hidden;
+}
+
+/* SCREENS */
+.screen{
+    position:absolute;
+    inset:0;
+    display:none;
+}
+.screen.active{display:flex;}
+
+/* PAGE 1 */
+.intro{
+    background:#fffc00;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+}
+.intro .ghost{font-size:5rem;}
+.intro h1{font-size:2.2rem;font-weight:500;}
+
+/* PAGE 2 */
+.chat-list{
+    background:white;
+    flex-direction:column;
+}
+.header{
+    padding:16px;
+    font-weight:500;
+    border-bottom:1px solid #eee;
+}
+.chat-item{
+    padding:16px;
+    display:flex;
+    align-items:center;
+    cursor:pointer;
+}
+.avatar{
+    width:42px;height:42px;border-radius:50%;
+    background:#fffc00;
+    display:flex;align-items:center;justify-content:center;
+    margin-right:12px;
+}
+.name{font-size:1rem;}
+.opened{
+    font-size:0.75rem;
+    opacity:0.5;
+    margin-left:auto;
+}
+
+/* PAGE 3 CHAT */
+.chat{
+    background:#fdfbf7;
+    flex-direction:column;
+    position:relative;
+}
+
+/* FLOWER BACKGROUND */
+.chat::before{
+    content:"🌻 🌸 🌼 🌺 🌷";
+    position:absolute;
+    inset:0;
+    font-size:3rem;
+    opacity:0.08;
+    line-height:4rem;
+    pointer-events:none;
+}
+
+/* CHAT HEADER */
+.chat-header{
+    padding:14px;
+    background:white;
+    border-bottom:1px solid #eee;
+    font-weight:500;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    z-index:2;
+}
+.chat-header .left{
+    font-weight:500;
+}
+.chat-header .right span{
+    margin-left:14px;
+    font-size:1.1rem;
+    cursor:pointer;
+}
+
+/* MESSAGES */
+.messages{
+    flex:1;
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    z-index:2;
+}
+
+/* SENT BUBBLE (Akhu → Meenu) */
+.bubble{
+    align-self:flex-end;
+    background:#fffc00;
+    color:#000;
+    padding:14px 16px;
+    border-radius:16px 16px 4px 16px;
+    max-width:80%;
+    line-height:1.6;
+    white-space:pre-line;
+}
+
+/* STATUS */
+.status{
+    align-self:flex-end;
+    font-size:0.75rem;
+    opacity:0.6;
+    margin-top:6px;
+}
+
+/* iPhone bar */
+.iphone-bar{
+    position:fixed;
+    bottom:10px;
+    left:50%;
+    transform:translateX(-50%);
+    width:120px;
+    height:4px;
+    background:rgba(0,0,0,0.35);
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- PAGE 1 -->
+    <div class="screen intro active" id="p1" onclick="go(2)">
+        <div class="ghost">👻</div>
+        <h1>Snapchat</h1>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div class="screen chat-list" id="p2">
+        <div class="header">Chats</div>
+        <div class="chat-item" onclick="go(3)">
+            <div class="avatar">🌻</div>
+            <div class="name">Meenu</div>
+            <div class="opened">Opened</div>
+        </div>
+    </div>
+
+    <!-- PAGE 3 -->
+    <div class="screen chat" id="p3">
+        <div class="chat-header">
+            <div class="left">Meenu 🌻</div>
+            <div class="right">
+                <span>📞</span>
+                <span>🎥</span>
+            </div>
+        </div>
+
+        <div class="messages">
+            <div class="bubble" id="bubble"></div>
+            <div class="status" id="status">Sent</div>
+        </div>
+    </div>
+
+</div>
+
+<div class="iphone-bar"></div>
+
+<script>
+function go(n){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('p'+n).classList.add('active');
+    if(n===3) setTimeout(startChat,300);
+}
+
+/* MORNING / NIGHT MESSAGE */
+function getMessage(){
+    const h=new Date().getHours();
+    if(h>=5 && h<12){
+        return `Good morning, Meenu 🌻
+
+Take today slowly.
+You don’t have to rush anything.
+
+Be gentle with yourself.
+That’s more than enough.
+
+— Akhu`;
+    }else{
+        return `Hey Meenu…
+
+I know today feels heavy.
+You don’t have to fix anything right now.
+
+Just breathe.
+I’m here.
+
+— Akhu`;
+    }
+}
+
+/* TYPING + STATUS */
+function startChat(){
+    const bubble=document.getElementById("bubble");
+    const status=document.getElementById("status");
+    const text=getMessage();
+
+    bubble.innerText="";
+    status.innerText="Sent";
+
+    let i=0;
+    const typer=setInterval(()=>{
+        bubble.innerText+=text.charAt(i);
+        i++;
+        if(i>=text.length){
+            clearInterval(typer);
+            setTimeout(()=>status.innerText="Delivered",600);
+            setTimeout(()=>status.innerText="Opened",1500);
+        }
+    },60);
+}
+</script>
+
+</body>
+</html>
